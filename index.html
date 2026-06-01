@@ -1,0 +1,1901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Intelligence Brief</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>◉</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+<style>
+/* ── Theme tokens ─────────────────────────────────────────────────────── */
+:root {
+  --accent:      #FFCC00;
+  --green:       #4cca8a;
+  --red:         #e74c3c;
+  --orange:      #ff9f43;
+  --blue:        #7aabff;
+  --pink:        #fd79a8;
+  --purple:      #a29bfe;
+  --radius:      12px;
+  --sidebar-w:   220px;
+  --transition:  background-color 0.4s ease, color 0.4s ease, border-color 0.2s ease;
+}
+html {
+  --bg:           #050A1E;
+  --surface:      #0D1433;
+  --sidebar-bg:   #030817;
+  --header-bg:    rgba(5,10,30,0.97);
+  --input-bg:     #050A1E;
+  --text:         #FFFFFF;
+  --text-muted:   rgba(255,255,255,0.55);
+  --divider:      rgba(255,255,255,0.08);
+  --border-hover: rgba(255,255,255,0.15);
+  --card-shadow:  none;
+  --chart-grid:   rgba(255,255,255,0.05);
+  --chart-axis:   #FFFFFF;
+  --trend-line:   rgba(255,255,255,0.5);
+}
+html[data-theme="light"] {
+  --bg:           #EEF1F8;
+  --surface:      #FFFFFF;
+  --sidebar-bg:   #F6F8FC;
+  --header-bg:    rgba(238,241,248,0.97);
+  --input-bg:     #EEF1F8;
+  --text:         #0D1433;
+  --text-muted:   rgba(5,10,30,0.5);
+  --divider:      rgba(13,20,51,0.09);
+  --border-hover: rgba(13,20,51,0.18);
+  --card-shadow:  0 1px 4px rgba(13,20,51,0.07);
+  --chart-grid:   rgba(13,20,51,0.06);
+  --chart-axis:   #050A1E;
+  --trend-line:   rgba(0,0,0,0.35);
+}
+
+/* ── Base ─────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  font-size: 15px;
+  line-height: 1.8;
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: var(--transition);
+}
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; }
+
+/* ── Layout ───────────────────────────────────────────────────────────── */
+#sidebar {
+  position: fixed; top: 0; left: 0; bottom: 0;
+  width: var(--sidebar-w);
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--divider);
+  z-index: 300;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  transition: var(--transition), border-color 0.2s ease;
+}
+#main-wrap {
+  margin-left: var(--sidebar-w);
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+}
+#site-header {
+  position: sticky; top: 0; z-index: 200;
+  background: var(--header-bg);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--divider);
+  height: 56px; display: flex; align-items: center;
+  transition: var(--transition);
+}
+.header-inner {
+  display: flex; align-items: center; gap: 12px;
+  padding: 0 24px; width: 100%;
+}
+.header-title {
+  font-family: 'DM Mono', monospace; font-weight: 500;
+  font-size: 13px; letter-spacing: 0.06em;
+  color: var(--text); transition: color 0.4s ease;
+}
+.header-title span { color: var(--accent); }
+.header-date {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--text-muted); transition: color 0.4s ease;
+}
+.header-spacer { flex: 1; }
+.header-actions { display: flex; align-items: center; gap: 8px; }
+
+#page-main { flex: 1; }
+.content-wrap { max-width: 960px; margin: 0 auto; padding: 24px; }
+
+/* ── Sidebar ──────────────────────────────────────────────────────────── */
+.sidebar-logo {
+  padding: 20px 18px 16px;
+  border-bottom: 1px solid var(--divider);
+  flex-shrink: 0;
+  transition: border-color 0.2s ease;
+}
+.sidebar-logo-mark {
+  font-family: 'DM Mono', monospace; font-weight: 500;
+  font-size: 14px; letter-spacing: 0.04em;
+  color: var(--text); line-height: 1;
+  transition: color 0.4s ease;
+}
+.sidebar-logo-mark em { color: var(--accent); font-style: normal; }
+.sidebar-logo-sub {
+  font-family: 'DM Mono', monospace; font-size: 8px;
+  letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--text-muted); margin-top: 2px;
+  transition: color 0.4s ease;
+}
+.sidebar-nav { flex: 1; overflow-y: auto; padding: 10px 0; }
+.sidebar-nav::-webkit-scrollbar { width: 3px; }
+.sidebar-nav::-webkit-scrollbar-thumb { background: var(--divider); border-radius: 2px; }
+.nav-section {
+  font-family: 'DM Mono', monospace; font-size: 7px;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--text-muted); padding: 12px 18px 4px;
+  transition: color 0.4s ease;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 18px; cursor: pointer;
+  font-family: 'DM Mono', monospace; font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--text-muted); background: none; border: none;
+  width: 100%; text-align: left;
+  border-left: 2px solid transparent;
+  transition: color 0.15s, background 0.15s, border-color 0.15s;
+}
+.nav-item:hover { color: var(--text); background: rgba(255,204,0,0.03); }
+.nav-item.active {
+  color: var(--text); border-left-color: var(--accent);
+  background: rgba(255,204,0,0.05);
+}
+.nav-icon { font-size: 12px; flex-shrink: 0; width: 16px; text-align: center; }
+.nav-badge {
+  margin-left: auto;
+  background: rgba(255,204,0,0.15); color: var(--accent);
+  font-size: 8px; padding: 1px 5px; border-radius: 8px;
+  font-family: 'DM Mono', monospace;
+}
+.sidebar-foot {
+  padding: 14px 18px;
+  border-top: 1px solid var(--divider);
+  font-family: 'DM Mono', monospace; font-size: 7px;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition: border-color 0.2s ease, color 0.4s ease;
+}
+
+/* ── Buttons ──────────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 18px; border-radius: 8px; cursor: pointer;
+  font-family: 'DM Mono', monospace; font-size: 10px;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  font-weight: 400; transition: all 0.2s ease;
+  border: 1px solid transparent; white-space: nowrap;
+}
+.btn-primary { background: var(--accent); color: #0D1433; border-color: var(--accent); font-weight: 500; }
+.btn-primary:hover { background: #e6b800; border-color: #e6b800; }
+.btn-ghost { background: transparent; border-color: var(--divider); color: var(--text); }
+.btn-ghost:hover { border-color: var(--border-hover); }
+.btn-ghost.active { background: var(--accent); color: #0D1433; border-color: var(--accent); }
+.btn-danger { background: transparent; border-color: rgba(231,76,60,0.4); color: var(--red); }
+.btn-danger:hover { background: var(--red); color: #fff; border-color: var(--red); }
+.btn-sm { padding: 5px 12px; font-size: 9px; }
+.btn-icon {
+  background: none; border: none; cursor: pointer;
+  color: var(--text-muted); padding: 5px;
+  border-radius: 6px; display: inline-flex;
+  align-items: center; justify-content: center;
+  transition: color 0.15s, background 0.15s;
+}
+.btn-icon:hover { color: var(--accent); background: rgba(255,204,0,0.08); }
+.btn-icon svg { width: 14px; height: 14px; }
+
+/* Theme toggle */
+.theme-btn {
+  background: none; border: 1px solid var(--divider);
+  border-radius: 20px; cursor: pointer; padding: 5px 10px;
+  display: flex; align-items: center; gap: 6px;
+  color: var(--text-muted); font-family: 'DM Mono', monospace;
+  font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase;
+  transition: all 0.2s ease; flex-shrink: 0;
+}
+.theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+.theme-btn svg { width: 12px; height: 12px; }
+
+/* Refresh btn */
+.refresh-btn {
+  background: none; border: 1px solid var(--divider);
+  border-radius: 8px; cursor: pointer; padding: 6px 12px;
+  display: flex; align-items: center; gap: 6px;
+  color: var(--text-muted); font-family: 'DM Mono', monospace;
+  font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase;
+  transition: all 0.2s ease;
+}
+.refresh-btn:hover { border-color: var(--accent); color: var(--accent); }
+.refresh-btn.spinning svg { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.refresh-btn svg { width: 12px; height: 12px; }
+
+/* ── Cards ────────────────────────────────────────────────────────────── */
+.card {
+  background: var(--surface); border: 1px solid var(--divider);
+  border-radius: var(--radius); padding: 20px 22px;
+  box-shadow: var(--card-shadow);
+  transition: border-color 0.2s ease, var(--transition);
+}
+.card:hover { border-color: var(--border-hover); }
+.card-label {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--text-muted); margin-bottom: 8px;
+}
+
+/* ── Grids ────────────────────────────────────────────────────────────── */
+.grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; }
+@media (max-width: 800px) { .grid-4 { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+
+/* ── Section heading ──────────────────────────────────────────────────── */
+.sec-head {
+  display: flex; align-items: center; gap: 12px;
+  margin: 32px 0 16px;
+}
+.sec-head:first-child { margin-top: 0; }
+.sec-num {
+  font-family: 'DM Mono', monospace; font-size: 8px;
+  letter-spacing: 0.18em; color: var(--accent); flex-shrink: 0;
+}
+.sec-title {
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--text);
+}
+.sec-rule { flex: 1; height: 1px; background: var(--divider); }
+.sec-action { flex-shrink: 0; }
+
+/* ── KPI tiles ────────────────────────────────────────────────────────── */
+.kpi-tile {
+  background: var(--surface); border: 1px solid var(--divider);
+  border-radius: var(--radius); padding: 18px 20px;
+  box-shadow: var(--card-shadow);
+  transition: border-color 0.2s ease, var(--transition);
+}
+.kpi-tile:hover { border-color: var(--border-hover); }
+.kpi-label {
+  font-family: 'DM Mono', monospace; font-size: 8px;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--text-muted); margin-bottom: 6px;
+}
+.kpi-value {
+  font-size: 2.2rem; font-weight: 400; line-height: 1.1;
+  color: var(--text); font-family: 'DM Mono', monospace;
+}
+.kpi-unit { font-size: 0.55em; font-weight: 300; color: var(--text-muted); }
+.kpi-sub {
+  font-family: 'DM Mono', monospace; font-size: 8px;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  margin-top: 4px; color: var(--text-muted);
+}
+.kpi-sub.up { color: var(--green); }
+.kpi-sub.down { color: var(--red); }
+
+/* ── Chart cards ──────────────────────────────────────────────────────── */
+.chart-card {
+  background: var(--surface); border: 1px solid var(--divider);
+  border-radius: var(--radius); padding: 20px 22px 16px;
+  box-shadow: var(--card-shadow);
+  height: 300px; display: flex; flex-direction: column; overflow: hidden;
+  transition: border-color 0.2s ease, var(--transition);
+}
+.chart-card:hover { border-color: var(--border-hover); }
+.chart-title {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--text-muted); margin-bottom: 12px; flex-shrink: 0;
+}
+.chart-canvas { display: block; flex: 1; min-height: 0; width: 100%; }
+
+/* ── Market snapshot bar ──────────────────────────────────────────────── */
+#market-bar {
+  background: var(--surface); border-bottom: 1px solid var(--divider);
+  padding: 0 24px; overflow-x: auto; white-space: nowrap;
+  display: flex; align-items: center; gap: 0;
+  height: 40px; flex-shrink: 0;
+  transition: var(--transition);
+}
+#market-bar::-webkit-scrollbar { display: none; }
+.mkt-item {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 0 16px; height: 100%;
+  border-right: 1px solid var(--divider);
+  flex-shrink: 0; cursor: default;
+}
+.mkt-item:first-child { padding-left: 0; }
+.mkt-label {
+  font-family: 'DM Mono', monospace; font-size: 8px;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--text-muted);
+}
+.mkt-value {
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  font-weight: 500; color: var(--text);
+}
+.mkt-change {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+}
+.mkt-change.up { color: var(--green); }
+.mkt-change.down { color: var(--red); }
+
+/* ── Tabs ─────────────────────────────────────────────────────────────── */
+.tabs-bar {
+  display: flex; gap: 0; border-bottom: 1px solid var(--divider);
+  margin-bottom: 24px;
+}
+.tab-btn {
+  background: none; border: none; cursor: pointer;
+  padding: 10px 16px; font-family: 'DM Mono', monospace;
+  font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--text-muted); border-bottom: 2px solid transparent;
+  margin-bottom: -1px; transition: color 0.15s, border-color 0.15s;
+}
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { color: var(--text); border-bottom-color: var(--accent); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ── Article cards ────────────────────────────────────────────────────── */
+.articles-grid {
+  display: flex; flex-direction: column; gap: 10px;
+}
+.article-card {
+  background: var(--surface); border: 1px solid var(--divider);
+  border-radius: var(--radius); padding: 16px 20px;
+  box-shadow: var(--card-shadow); cursor: pointer;
+  transition: border-color 0.2s ease, var(--transition);
+  display: flex; gap: 16px;
+}
+.article-card:hover { border-color: var(--border-hover); }
+.article-card.read { opacity: 0.65; }
+.article-body { flex: 1; min-width: 0; }
+.article-meta {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+.article-source {
+  font-family: 'DM Mono', monospace; font-size: 8px;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--accent);
+}
+.article-time {
+  font-family: 'DM Mono', monospace; font-size: 8px;
+  color: var(--text-muted);
+}
+.article-dot { width: 2px; height: 2px; background: var(--text-muted); border-radius: 50%; }
+.article-title {
+  font-size: 14px; font-weight: 400; line-height: 1.4;
+  color: var(--text); margin-bottom: 6px;
+}
+.article-desc {
+  font-size: 12px; color: var(--text-muted); line-height: 1.5;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.article-tags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.tag {
+  font-family: 'DM Mono', monospace; font-size: 8px;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 2px 7px; border-radius: 4px;
+  border: 1px solid var(--divider); color: var(--text-muted);
+}
+.tag.market { border-color: rgba(76,202,138,0.3); color: var(--green); }
+.tag.ai { border-color: rgba(255,204,0,0.3); color: var(--accent); }
+.tag.energy { border-color: rgba(255,159,67,0.3); color: var(--orange); }
+.tag.space { border-color: rgba(122,171,255,0.3); color: var(--blue); }
+.tag.health { border-color: rgba(253,121,168,0.3); color: var(--pink); }
+.tag.private { border-color: rgba(162,155,254,0.3); color: var(--purple); }
+.article-actions { display: flex; gap: 4px; flex-shrink: 0; align-items: flex-start; padding-top: 2px; }
+.sentiment-dot {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  margin-top: 6px;
+}
+.sentiment-dot.pos { background: var(--green); }
+.sentiment-dot.neg { background: var(--red); }
+.sentiment-dot.neu { background: var(--text-muted); }
+
+/* ── Brief topic cards ────────────────────────────────────────────────── */
+.brief-card {
+  background: var(--surface); border: 1px solid var(--divider);
+  border-radius: var(--radius); padding: 20px 22px;
+  box-shadow: var(--card-shadow);
+  transition: border-color 0.2s ease, var(--transition);
+  margin-bottom: 12px;
+}
+.brief-card-head {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+}
+.brief-topic-icon {
+  font-size: 16px; flex-shrink: 0;
+}
+.brief-topic-name {
+  font-family: 'DM Mono', monospace; font-size: 10px;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--text);
+}
+.brief-topic-count {
+  font-family: 'DM Mono', monospace; font-size: 8px;
+  color: var(--text-muted); margin-left: auto;
+}
+.brief-headlines { list-style: none; }
+.brief-headline {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 8px 0; border-bottom: 1px solid var(--divider);
+  cursor: pointer; transition: opacity 0.15s;
+}
+.brief-headline:last-child { border-bottom: none; padding-bottom: 0; }
+.brief-headline:hover { opacity: 0.8; }
+.brief-headline-num {
+  font-family: 'DM Mono', monospace; font-size: 8px;
+  color: var(--text-muted); flex-shrink: 0; padding-top: 3px;
+  width: 16px;
+}
+.brief-headline-body { flex: 1; min-width: 0; }
+.brief-headline-title {
+  font-size: 13px; font-weight: 400; line-height: 1.4;
+  color: var(--text); margin-bottom: 2px;
+}
+.brief-headline-meta {
+  font-family: 'DM Mono', monospace; font-size: 8px;
+  color: var(--text-muted); display: flex; gap: 6px;
+  align-items: center;
+}
+.brief-headline-src { color: var(--accent); }
+.brief-insight {
+  margin-top: 12px; padding: 10px 14px;
+  background: rgba(255,204,0,0.04); border-left: 2px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  font-size: 12px; color: var(--text-muted); line-height: 1.5;
+}
+.brief-insight strong { color: var(--text); font-weight: 400; }
+
+/* ── Mental model cards ───────────────────────────────────────────────── */
+.model-card {
+  background: var(--surface); border: 1px solid var(--divider);
+  border-radius: var(--radius); padding: 20px 22px;
+  box-shadow: var(--card-shadow);
+  transition: border-color 0.2s ease, var(--transition);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.model-card:hover { border-color: var(--border-hover); }
+.model-title {
+  font-size: 14px; font-weight: 400; color: var(--text); line-height: 1.3;
+}
+.model-desc {
+  font-size: 12px; color: var(--text-muted); line-height: 1.6;
+}
+.model-topics { display: flex; gap: 6px; flex-wrap: wrap; }
+.model-foot {
+  display: flex; align-items: center; gap: 8px; margin-top: 4px;
+}
+.model-stat {
+  font-family: 'DM Mono', monospace; font-size: 8px;
+  color: var(--text-muted); letter-spacing: 0.08em;
+}
+.model-actions { margin-left: auto; display: flex; gap: 4px; }
+
+/* ── Inputs / Forms ───────────────────────────────────────────────────── */
+.field { margin-bottom: 16px; }
+.field label {
+  display: block; font-family: 'DM Mono', monospace; font-size: 9px;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--text-muted); margin-bottom: 6px;
+}
+input[type="text"], input[type="password"], textarea, select {
+  width: 100%; background: var(--input-bg);
+  border: 1px solid var(--divider); color: var(--text);
+  padding: 9px 12px; font-family: 'DM Sans', sans-serif;
+  font-weight: 300; font-size: 14px; border-radius: 8px;
+  outline: none; transition: border-color 0.2s ease, var(--transition);
+  appearance: none;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+textarea { resize: vertical; min-height: 80px; }
+select { cursor: pointer; }
+
+/* ── Filter bar ───────────────────────────────────────────────────────── */
+.filter-bar {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 20px; flex-wrap: wrap;
+}
+.filter-bar input[type="text"] {
+  width: 220px; font-size: 13px; padding: 7px 12px;
+}
+.filter-spacer { flex: 1; }
+
+/* ── Feedback widget ──────────────────────────────────────────────────── */
+.feedback-bar {
+  background: var(--surface); border: 1px solid var(--divider);
+  border-radius: var(--radius); padding: 16px 20px;
+  display: flex; align-items: center; gap: 14px;
+  margin-top: 24px;
+}
+.feedback-label {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--text-muted); flex-shrink: 0;
+}
+.stars { display: flex; gap: 4px; }
+.star {
+  background: none; border: none; cursor: pointer;
+  font-size: 16px; color: var(--divider); transition: color 0.15s;
+  padding: 0; line-height: 1;
+}
+.star:hover, .star.on { color: var(--accent); }
+.feedback-note {
+  flex: 1; background: var(--input-bg); border: 1px solid var(--divider);
+  color: var(--text); padding: 6px 10px; font-family: 'DM Sans', sans-serif;
+  font-size: 12px; border-radius: 6px; outline: none;
+  transition: border-color 0.2s ease;
+}
+.feedback-note:focus { border-color: var(--accent); }
+
+/* ── Toast ────────────────────────────────────────────────────────────── */
+#toast-container {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  z-index: 9000; display: flex; flex-direction: column; gap: 8px;
+  pointer-events: none;
+}
+.toast {
+  background: var(--surface); border: 1px solid var(--divider);
+  border-radius: 8px; padding: 10px 18px;
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  color: var(--text); white-space: nowrap;
+  animation: toastIn 0.3s ease, toastOut 0.4s ease 2.8s forwards;
+  pointer-events: all;
+}
+.toast.success { border-left: 3px solid var(--green); }
+.toast.error { border-left: 3px solid var(--red); }
+@keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes toastOut { from { opacity: 1; } to { opacity: 0; } }
+
+/* ── Modal ────────────────────────────────────────────────────────────── */
+#modal-backdrop {
+  display: none; position: fixed; inset: 0;
+  background: rgba(5,10,30,0.72); backdrop-filter: blur(4px);
+  z-index: 800; align-items: center; justify-content: center;
+}
+html[data-theme="light"] #modal-backdrop { background: rgba(13,20,51,0.35); }
+#modal-backdrop.open { display: flex; }
+.modal {
+  background: var(--surface); border-radius: var(--radius);
+  max-width: 480px; width: 90%; padding: 28px;
+  border: 1px solid var(--divider); position: relative;
+}
+.modal-title {
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--text); margin-bottom: 20px;
+}
+.modal-close {
+  position: absolute; top: 16px; right: 16px;
+  background: none; border: none; cursor: pointer;
+  color: var(--text-muted); font-size: 18px; line-height: 1;
+  padding: 4px; transition: color 0.15s;
+}
+.modal-close:hover { color: var(--text); }
+
+/* ── API status badge ─────────────────────────────────────────────────── */
+.api-badge {
+  display: flex; align-items: center; gap: 5px;
+  font-family: 'DM Mono', monospace; font-size: 8px;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--text-muted);
+}
+.api-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--text-muted);
+}
+.api-dot.live { background: var(--green); }
+.api-dot.mock { background: var(--orange); }
+
+/* ── Sparkline inline ─────────────────────────────────────────────────── */
+.sparkline-wrap { display: flex; gap: 2px; align-items: flex-end; height: 24px; }
+.spark-bar {
+  width: 3px; border-radius: 1px;
+  transition: height 0.3s ease;
+}
+
+/* ── Source chips ─────────────────────────────────────────────────────── */
+.source-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 20px;
+  border: 1px solid var(--divider); background: var(--surface);
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  color: var(--text-muted); cursor: default;
+  transition: border-color 0.15s;
+}
+.source-chip.active { border-color: var(--accent); color: var(--accent); }
+.source-chip-dot { width: 5px; height: 5px; border-radius: 50%; }
+
+/* ── Empty state ──────────────────────────────────────────────────────── */
+.empty-state {
+  text-align: center; padding: 60px 24px;
+  color: var(--text-muted);
+}
+.empty-state-icon { font-size: 36px; margin-bottom: 12px; opacity: 0.5; }
+.empty-state-label {
+  font-family: 'DM Mono', monospace; font-size: 10px;
+  letter-spacing: 0.14em; text-transform: uppercase;
+}
+
+/* ── Sections ─────────────────────────────────────────────────────────── */
+.view { display: none; }
+.view.active { display: block; }
+
+/* ── Settings rows ────────────────────────────────────────────────────── */
+.settings-section {
+  background: var(--surface); border: 1px solid var(--divider);
+  border-radius: var(--radius); padding: 22px; margin-bottom: 16px;
+}
+.settings-section-title {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 16px;
+}
+.settings-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0; border-bottom: 1px solid var(--divider);
+}
+.settings-row:last-child { border-bottom: none; padding-bottom: 0; }
+.settings-row-label {
+  font-size: 13px; flex: 1; color: var(--text);
+}
+.settings-row-sub {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  color: var(--text-muted);
+}
+
+/* ── Responsive ───────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  #sidebar { transform: translateX(-100%); transition: transform 0.28s ease, var(--transition); }
+  #sidebar.open { transform: translateX(0); }
+  #main-wrap { margin-left: 0; }
+  #sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(5,10,30,0.6); z-index: 299; }
+  #sidebar-backdrop.open { display: block; }
+  .menu-btn-mobile { display: flex !important; }
+}
+.menu-btn-mobile {
+  display: none; background: none; border: none; cursor: pointer;
+  padding: 6px; color: var(--text-muted); transition: color 0.15s;
+}
+.menu-btn-mobile:hover { color: var(--text); }
+.menu-btn-mobile svg { width: 18px; height: 18px; }
+
+/* ── Skill viewer ─────────────────────────────────────────────────────── */
+.skill-card {
+  background: var(--surface); border: 1px solid var(--divider);
+  border-radius: var(--radius); padding: 18px 20px;
+  margin-bottom: 10px;
+}
+.skill-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.skill-title {
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  letter-spacing: 0.1em; color: var(--text); flex: 1;
+}
+.skill-version {
+  font-family: 'DM Mono', monospace; font-size: 8px;
+  color: var(--text-muted); padding: 2px 7px;
+  border: 1px solid var(--divider); border-radius: 4px;
+}
+.skill-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<!-- Sidebar backdrop (mobile) -->
+<div id="sidebar-backdrop" onclick="closeSidebar()"></div>
+
+<!-- Sidebar -->
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-mark">◉ <em>INTEL</em>BRIEF</div>
+    <div class="sidebar-logo-sub">Personal Intelligence</div>
+  </div>
+  <nav class="sidebar-nav" id="sidebar-nav">
+    <div class="nav-section">Overview</div>
+    <button class="nav-item active" data-view="briefing">
+      <span class="nav-icon">📋</span> Daily Brief
+      <span class="nav-badge" id="brief-badge">7</span>
+    </button>
+
+    <div class="nav-section">Markets</div>
+    <button class="nav-item" data-view="feed" data-topic="markets">
+      <span class="nav-icon">📈</span> Public Markets
+    </button>
+    <button class="nav-item" data-view="feed" data-topic="private">
+      <span class="nav-icon">🚀</span> Private Markets
+    </button>
+
+    <div class="nav-section">Technology</div>
+    <button class="nav-item" data-view="feed" data-topic="ai">
+      <span class="nav-icon">🤖</span> AI &amp; Robotics
+    </button>
+    <button class="nav-item" data-view="feed" data-topic="energy">
+      <span class="nav-icon">⚡</span> Energy &amp; Materials
+    </button>
+    <button class="nav-item" data-view="feed" data-topic="manufacturing">
+      <span class="nav-icon">🏭</span> Manufacturing
+    </button>
+    <button class="nav-item" data-view="feed" data-topic="space">
+      <span class="nav-icon">🛸</span> Space &amp; Aerospace
+    </button>
+    <button class="nav-item" data-view="feed" data-topic="health">
+      <span class="nav-icon">🧬</span> Health &amp; Longevity
+    </button>
+
+    <div class="nav-section">Intelligence</div>
+    <button class="nav-item" data-view="models">
+      <span class="nav-icon">🧠</span> Mental Models
+    </button>
+    <button class="nav-item" data-view="settings">
+      <span class="nav-icon">⚙️</span> Sources &amp; Settings
+    </button>
+  </nav>
+  <div class="sidebar-foot" id="sidebar-foot">Last refreshed: —</div>
+</aside>
+
+<!-- Main -->
+<div id="main-wrap">
+  <header id="site-header">
+    <div class="header-inner">
+      <button class="menu-btn-mobile" onclick="toggleSidebar()">
+        <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
+          <line x1="2" y1="4" x2="16" y2="4"/><line x1="2" y1="9" x2="16" y2="9"/><line x1="2" y1="14" x2="16" y2="14"/>
+        </svg>
+      </button>
+      <span class="header-title">◉ <span>Intel</span>Brief</span>
+      <span class="header-date" id="header-date"></span>
+      <div class="header-spacer"></div>
+      <div class="header-actions">
+        <div class="api-badge">
+          <div class="api-dot mock" id="api-dot"></div>
+          <span id="api-label">Mock Data</span>
+        </div>
+        <button class="refresh-btn" id="refresh-btn" onclick="doRefresh()">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12.5 2.5A6 6 0 1 1 7 1a6 6 0 0 1 5.5 3.6"/><path d="M12.5 1v3h-3"/>
+          </svg>
+          Refresh
+        </button>
+        <button class="theme-btn" id="theme-btn" onclick="toggleTheme()">
+          <svg id="theme-icon" viewBox="0 0 14 14" fill="currentColor">
+            <path d="M7 1a6 6 0 1 0 0 12A6 6 0 0 0 7 1zm0 1v10a5 5 0 0 1 0-10z"/>
+          </svg>
+          <span id="theme-label">Light</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Market bar -->
+  <div id="market-bar"></div>
+
+  <main id="page-main">
+    <!-- ── Daily Brief ────────────────────────────────────────────── -->
+    <div class="view active" id="view-briefing">
+      <div class="content-wrap">
+        <div class="sec-head" style="margin-top:0">
+          <span class="sec-title" id="brief-date-title">Morning Brief</span>
+          <div class="sec-rule"></div>
+          <div class="sec-action">
+            <button class="btn btn-ghost btn-sm" onclick="openFeedbackModal()">Give Feedback</button>
+          </div>
+        </div>
+
+        <!-- KPI row -->
+        <div class="grid-4" id="brief-kpis" style="margin-bottom:24px"></div>
+
+        <!-- Charts row -->
+        <div class="grid-2" style="margin-bottom:24px">
+          <div class="chart-card">
+            <div class="chart-title">S&amp;P 500 — 30 Day</div>
+            <canvas class="chart-canvas" id="chart-sp500"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Topic Activity — Articles / Day</div>
+            <canvas class="chart-canvas" id="chart-activity"></canvas>
+          </div>
+        </div>
+
+        <!-- Brief cards per topic -->
+        <div id="brief-topics"></div>
+
+        <!-- Feedback bar -->
+        <div class="feedback-bar">
+          <span class="feedback-label">Rate today's brief</span>
+          <div class="stars" id="brief-stars">
+            <button class="star" data-n="1">★</button>
+            <button class="star" data-n="2">★</button>
+            <button class="star" data-n="3">★</button>
+            <button class="star" data-n="4">★</button>
+            <button class="star" data-n="5">★</button>
+          </div>
+          <input class="feedback-note" id="feedback-note" placeholder="What could be better?" type="text">
+          <button class="btn btn-primary btn-sm" onclick="submitBriefFeedback()">Submit</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── News Feed ──────────────────────────────────────────────── -->
+    <div class="view" id="view-feed">
+      <div class="content-wrap">
+        <div class="sec-head" style="margin-top:0">
+          <span class="sec-num" id="feed-topic-icon">📈</span>
+          <span class="sec-title" id="feed-topic-name">Public Markets</span>
+          <div class="sec-rule"></div>
+        </div>
+        <div class="filter-bar">
+          <input type="text" id="feed-search" placeholder="Search headlines…" oninput="renderFeed()" style="width:220px;font-size:13px;padding:7px 12px;">
+          <button class="btn btn-ghost btn-sm active" data-filter="all" onclick="setFilter(this,'all')">All</button>
+          <button class="btn btn-ghost btn-sm" data-filter="unread" onclick="setFilter(this,'unread')">Unread</button>
+          <button class="btn btn-ghost btn-sm" data-filter="saved" onclick="setFilter(this,'saved')">Saved</button>
+          <div class="filter-spacer"></div>
+          <select id="feed-sort" onchange="renderFeed()" style="width:auto;padding:6px 10px;font-size:11px;">
+            <option value="date">Latest</option>
+            <option value="relevance">Relevance</option>
+          </select>
+        </div>
+        <div id="feed-articles" class="articles-grid"></div>
+      </div>
+    </div>
+
+    <!-- ── Mental Models ──────────────────────────────────────────── -->
+    <div class="view" id="view-models">
+      <div class="content-wrap">
+        <div class="sec-head" style="margin-top:0">
+          <span class="sec-title">Mental Models</span>
+          <div class="sec-rule"></div>
+          <div class="sec-action">
+            <button class="btn btn-primary btn-sm" onclick="openModelModal()">+ New Model</button>
+          </div>
+        </div>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:24px;line-height:1.6;">
+          Mental models are derived from the content you consume over time. They represent your understanding of how the world works — investment frameworks, technology dynamics, market structures.
+        </p>
+        <div class="grid-2" id="models-grid"></div>
+      </div>
+    </div>
+
+    <!-- ── Settings ───────────────────────────────────────────────── -->
+    <div class="view" id="view-settings">
+      <div class="content-wrap">
+        <div class="sec-head" style="margin-top:0">
+          <span class="sec-title">Sources &amp; Settings</span>
+          <div class="sec-rule"></div>
+        </div>
+
+        <!-- API Keys -->
+        <div class="settings-section">
+          <div class="settings-section-title">API Keys</div>
+          <div class="field">
+            <label>NewsAPI Key <span style="color:var(--text-muted);font-size:8px;margin-left:4px;">newsapi.org/account</span></label>
+            <div style="display:flex;gap:8px;">
+              <input type="password" id="input-newsapi" placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+              <button class="btn btn-primary btn-sm" onclick="saveApiKey('newsapi')" style="flex-shrink:0;">Save</button>
+            </div>
+          </div>
+          <div style="padding:10px 14px;background:rgba(255,204,0,0.04);border-left:2px solid var(--accent);border-radius:0 6px 6px 0;font-size:12px;color:var(--text-muted);line-height:1.5;">
+            <strong style="color:var(--text);">Note:</strong> NewsAPI requires a server-side proxy when not running on localhost. Run <code style="font-family:'DM Mono',monospace;font-size:11px;color:var(--accent);">python3 -m http.server 8000</code> in the News folder and open <code style="font-family:'DM Mono',monospace;font-size:11px;">localhost:8000</code>.
+          </div>
+        </div>
+
+        <!-- Topic Keywords -->
+        <div class="settings-section">
+          <div class="settings-section-title">Topic Keywords</div>
+          <div id="keyword-rows"></div>
+        </div>
+
+        <!-- Sources -->
+        <div class="settings-section">
+          <div class="settings-section-title">Active Sources</div>
+          <div id="source-list" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+        </div>
+
+        <!-- Skills -->
+        <div class="settings-section">
+          <div class="settings-section-title">Intelligence Skills</div>
+          <div id="skills-list"></div>
+        </div>
+
+        <!-- Feedback History -->
+        <div class="settings-section">
+          <div class="settings-section-title">Feedback History</div>
+          <div id="feedback-history"></div>
+        </div>
+
+        <div style="height:40px;"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<!-- Modal backdrop -->
+<div id="modal-backdrop" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title" id="modal-title">Add Mental Model</div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+/* ─────────────────────────────────────────────────────────────────────────
+   CONSTANTS & CONFIG
+───────────────────────────────────────────────────────────────────────── */
+const TOPICS = {
+  markets:       { label: 'Public Markets',     icon: '📈', color: '#4cca8a', keywords: ['stock market','S&P 500','NASDAQ','Fed','equities','Bloomberg','NYSE'] },
+  private:       { label: 'Private Markets',    icon: '🚀', color: '#a29bfe', keywords: ['venture capital','startup funding','Series A','Y Combinator','seed round','angel'] },
+  ai:            { label: 'AI & Robotics',      icon: '🤖', color: '#FFCC00', keywords: ['artificial intelligence','robotics','large language model','automation','LLM','OpenAI'] },
+  energy:        { label: 'Energy & Materials', icon: '⚡', color: '#ff9f43', keywords: ['clean energy','battery technology','nuclear','materials science','solar','grid'] },
+  manufacturing: { label: 'Manufacturing',      icon: '🏭', color: '#74b9ff', keywords: ['advanced manufacturing','supply chain','semiconductor','industrial','CNC','additive'] },
+  space:         { label: 'Space & Aerospace',  icon: '🛸', color: '#7aabff', keywords: ['SpaceX','NASA','aerospace','aviation','satellite','rocket','orbital'] },
+  health:        { label: 'Health & Longevity', icon: '🧬', color: '#fd79a8', keywords: ['longevity','biotech','pharmaceutical','health technology','aging','GLP-1'] }
+};
+
+const SOURCES = [
+  { id: 'bloomberg',    label: 'Bloomberg',     type: 'api',  topics: ['markets','private'] },
+  { id: 'techcrunch',   label: 'TechCrunch',    type: 'api',  topics: ['private','ai'] },
+  { id: 'reuters',      label: 'Reuters',       type: 'api',  topics: ['markets','energy'] },
+  { id: 'wsj',          label: 'WSJ',           type: 'api',  topics: ['markets','private'] },
+  { id: 'ft',           label: 'Financial Times',type: 'api', topics: ['markets'] },
+  { id: 'ars',          label: 'Ars Technica',  type: 'rss',  topics: ['ai','space','manufacturing'] },
+  { id: 'mit',          label: 'MIT Tech Review',type: 'rss', topics: ['ai','energy','health'] },
+  { id: 'nature',       label: 'Nature',        type: 'rss',  topics: ['health','energy'] },
+  { id: 'aviation_week',label: 'Aviation Week', type: 'rss',  topics: ['space'] },
+  { id: 'yc',           label: 'Y Combinator',  type: 'rss',  topics: ['private','ai'] },
+];
+
+const MARKET_DATA = [
+  { label: 'S&P 500',   value: '5,847',    change: '+0.31%',  up: true  },
+  { label: 'NASDAQ',    value: '18,521',   change: '+0.52%',  up: true  },
+  { label: 'BTC',       value: '$104,200', change: '+1.24%',  up: true  },
+  { label: 'EUR/USD',   value: '1.0842',   change: '-0.09%',  up: false },
+  { label: '10Y UST',   value: '4.42%',    change: '+2bp',    up: false },
+  { label: 'Gold',      value: '$3,241',   change: '+0.18%',  up: true  },
+  { label: 'Oil (WTI)', value: '$72.14',   change: '-0.44%',  up: false },
+  { label: 'VIX',       value: '14.2',     change: '-0.8',    up: false },
+];
+
+/* ─────────────────────────────────────────────────────────────────────────
+   MOCK DATA — Articles
+───────────────────────────────────────────────────────────────────────── */
+const MOCK_ARTICLES = [
+  // ── Public Markets ─────────────────────────────────────────────────
+  { id: 'a1', topic: 'markets', source: 'Bloomberg', time: '2h', title: 'Fed Officials Signal Potential Rate Cut as Inflation Nears 2% Target', desc: 'Federal Reserve policymakers indicated openness to reducing borrowing costs in Q3 2026 after the latest PCE print showed inflation cooling to 2.1%, fueling equity rallies across sectors.', tags: ['fed','rates','inflation'], sentiment: 'pos', url: '#' },
+  { id: 'a2', topic: 'markets', source: 'Yahoo Finance', time: '3h', title: 'Nvidia Hits New All-Time High as Hyperscaler AI Infrastructure Spending Accelerates', desc: 'Shares of Nvidia (NVDA) reached $1,340 as Amazon, Microsoft and Google collectively committed $280B in AI infrastructure capex for 2026, with GPU demand outpacing supply through 2027.', tags: ['nvidia','AI','capex'], sentiment: 'pos', url: '#' },
+  { id: 'a3', topic: 'markets', source: 'Reuters', time: '5h', title: 'European Equities Mixed as Energy Price Volatility Weighs on Industrial Sector', desc: 'The STOXX 600 ended flat with industrials down 0.8% while financials gained on ECB rate cut expectations. German manufacturing PMI came in at 48.2, below the expansion threshold for the third consecutive month.', tags: ['europe','industrial','PMI'], sentiment: 'neu', url: '#' },
+  { id: 'a4', topic: 'markets', source: 'FT', time: '6h', title: 'Small-Cap Stocks Outperform as Market Breadth Expands Beyond Mega-Tech', desc: 'The Russell 2000 gained 1.4% vs S&P 500\'s 0.3%, signaling broad-based participation not seen since 2024. Analysts point to improving credit conditions and domestic revenue exposure as key drivers.', tags: ['small-cap','breadth','Russell 2000'], sentiment: 'pos', url: '#' },
+  { id: 'a5', topic: 'markets', source: 'WSJ', time: '8h', title: 'Private Credit Funds Surpass $2 Trillion in AUM as Banks Retreat from Middle Market', desc: 'The private credit market has reached a historic $2T milestone, with firms like Apollo, Ares and Blue Owl capturing deal flow that traditional banks no longer pursue after Basel III implementation.', tags: ['private credit','AUM','Basel III'], sentiment: 'pos', url: '#' },
+
+  // ── Private Markets ─────────────────────────────────────────────────
+  { id: 'b1', topic: 'private', source: 'TechCrunch', time: '1h', title: 'Anthropic Raises $3.5B Series E at $61B Valuation to Scale Model Training Infrastructure', desc: 'The AI safety company secured its largest round yet from a consortium led by Salesforce Ventures, with participation from Google and Amazon. Funds will go toward compute expansion and next-gen model development.', tags: ['anthropic','AI','Series E'], sentiment: 'pos', url: '#' },
+  { id: 'b2', topic: 'private', source: 'Y Combinator', time: '3h', title: 'YC W26 Batch Sees Record $180M in Total Funding Within 90 Days of Demo Day', desc: 'The winter cohort of 210 startups raised an average of $857K each in the fastest fundraising cycle in Y Combinator\'s history, with 34% focused on AI infrastructure and developer tools.', tags: ['YC','seed','demo day'], sentiment: 'pos', url: '#' },
+  { id: 'b3', topic: 'private', source: 'Bloomberg', time: '4h', title: 'Klarna Eyes $20B IPO as European Fintech Valuations Recover from 2023 Lows', desc: 'The Swedish buy-now-pay-later giant filed confidentially with the SEC for a US listing, buoyed by a return to profitability and $2.8B in annualized revenue. Marks a potential turning point for European tech listings.', tags: ['IPO','fintech','klarna'], sentiment: 'pos', url: '#' },
+  { id: 'b4', topic: 'private', source: 'Pitchbook', time: '7h', title: 'Defense Tech VC Investment Reaches $18B in 2025, Surpassing Enterprise SaaS for First Time', desc: 'Anduril, Shield AI, and a new cohort of dual-use technology startups drove unprecedented capital flows into defense tech, with NATO members increasingly backing allied-country startups directly.', tags: ['defense tech','Anduril','dual-use'], sentiment: 'neu', url: '#' },
+  { id: 'b5', topic: 'private', source: 'Axios', time: '9h', title: 'LP Secondaries Market Hits Record as Investors Seek Liquidity Amid Prolonged Hold Periods', desc: 'The secondary market for LP interests reached $150B in 2025, with average fund hold periods extending to 9.2 years. Platforms like Forge and EquityZen report 340% YoY growth in transaction volume.', tags: ['secondaries','liquidity','LP'], sentiment: 'neu', url: '#' },
+
+  // ── AI & Robotics ───────────────────────────────────────────────────
+  { id: 'c1', topic: 'ai', source: 'MIT Tech Review', time: '2h', title: 'OpenAI\'s GPT-5 Demonstrates Emergent Reasoning on Mathematical Olympiad Problems', desc: 'In pre-release benchmarks, GPT-5 solved 78% of IMO 2024 problems, surpassing the gold-medal threshold for the first time. Researchers note qualitative differences in step-by-step proof generation.', tags: ['GPT-5','reasoning','benchmark'], sentiment: 'pos', url: '#' },
+  { id: 'c2', topic: 'ai', source: 'The Verge', time: '4h', title: 'Figure AI\'s Humanoid Robots Begin Full Factory Deployment at BMW Regensburg Plant', desc: 'Figure 02 robots are now performing 14 distinct assembly tasks autonomously across two production lines in Bavaria, with uptime exceeding 94%. BMW reports 23% reduction in line-down events vs prior automation.', tags: ['humanoid','Figure AI','BMW'], sentiment: 'pos', url: '#' },
+  { id: 'c3', topic: 'ai', source: 'Ars Technica', time: '5h', title: 'Google DeepMind\'s AlphaFold 3 Predicts Protein-Drug Interactions with 91% Accuracy', desc: 'The latest iteration moves beyond protein structure into molecular interaction modeling, with pharmaceutical applications in early drug discovery. Pfizer and Roche have licensed the API for internal R&D pipelines.', tags: ['deepmind','AlphaFold','pharma'], sentiment: 'pos', url: '#' },
+  { id: 'c4', topic: 'ai', source: 'Bloomberg', time: '6h', title: 'Waymo Reaches 1 Million Paid Robotaxi Rides as GM Cruise Exits Autonomous Driving', desc: 'Alphabet\'s Waymo hit a commercial milestone as competitor GM Cruise announced it will cease autonomous vehicle operations after spending $10B+ over 8 years without reaching profitability.', tags: ['Waymo','autonomous','robotaxi'], sentiment: 'pos', url: '#' },
+  { id: 'c5', topic: 'ai', source: 'Nature', time: '8h', title: 'AI-Designed Chips Outperform Human-Engineered Counterparts in TSMC 2nm Node Tests', desc: 'Synopsys and Cadence AI layout tools produced chip designs 18% more power-efficient than human baselines at TSMC\'s N2 node, accelerating the push toward fully autonomous chip design flows.', tags: ['chip design','AI','TSMC'], sentiment: 'pos', url: '#' },
+
+  // ── Energy & Materials ──────────────────────────────────────────────
+  { id: 'd1', topic: 'energy', source: 'Bloomberg NEF', time: '3h', title: 'Solid-State Battery Startups Secure $4.2B as Toyota Announces 2027 EV Commercialization', desc: 'QuantumScape, Solid Power and Samsung SDI collectively raised capital to scale pilot production after Toyota committed to the first solid-state EV battery with 1,200km range and 10-minute fast charge.', tags: ['solid-state','battery','Toyota'], sentiment: 'pos', url: '#' },
+  { id: 'd2', topic: 'energy', source: 'Reuters', time: '4h', title: 'Nuclear Renaissance: 12 New Small Modular Reactor Projects Approved Across US and Europe', desc: 'Kairos Power, NuScale, and Rolls-Royce SMR received regulatory approvals this quarter, with total SMR capacity under development now exceeding 15 GW — more than in the prior 20 years combined.', tags: ['nuclear','SMR','clean energy'], sentiment: 'pos', url: '#' },
+  { id: 'd3', topic: 'energy', source: 'MIT Tech Review', time: '5h', title: 'Fusion Energy Startup Commonwealth Fusion Systems Raises $500M, Targets Grid Power by 2031', desc: 'CFS\'s SPARC tokamak demonstrated net energy gain for the second consecutive quarter. The $500M Series C brings total funding to $2.7B, with the company targeting commercial electricity sales by 2031.', tags: ['fusion','CFS','SPARC'], sentiment: 'pos', url: '#' },
+  { id: 'd4', topic: 'energy', source: 'FT', time: '7h', title: 'Critical Minerals Race: US and EU Scramble to Secure Rare Earth Supply Chains Outside China', desc: 'Lithium, cobalt, and nickel sourcing from Australia, Chile, and Africa is accelerating as geopolitical risk to Chinese supply chains grows. MP Materials and Lynas Rare Earths see surging long-term contracts.', tags: ['critical minerals','rare earth','supply chain'], sentiment: 'neg', url: '#' },
+
+  // ── Manufacturing ───────────────────────────────────────────────────
+  { id: 'e1', topic: 'manufacturing', source: 'Ars Technica', time: '2h', title: 'TSMC Arizona Fab 2 Achieves 3nm Yield Parity with Taiwan After 18-Month Ramp', desc: 'TSMC\'s second Phoenix facility hit 95% yield on Apple A-series chips, matching Taiwan output. The milestone represents a $24B investment producing results ahead of a 2027 target, easing concerns about US chip sovereignty.', tags: ['TSMC','semiconductor','yield'], sentiment: 'pos', url: '#' },
+  { id: 'e2', topic: 'manufacturing', source: 'Bloomberg', time: '4h', title: 'Foxconn and Apple Shift 30% of iPhone Assembly to India as China Risk Mitigation Accelerates', desc: 'Pegatron and Foxconn\'s Tamil Nadu and Karnataka facilities now account for 30% of global iPhone production, up from 7% in 2023. India\'s PLI scheme has attracted $18B in electronics manufacturing investment.', tags: ['Foxconn','Apple','India'], sentiment: 'pos', url: '#' },
+  { id: 'e3', topic: 'manufacturing', source: 'Reuters', time: '6h', title: 'Desktop Metal\'s Metal Additive Manufacturing Revenue Grows 78% on Aerospace Demand', desc: 'Defense and aerospace customers are driving adoption of binder jetting and bound metal deposition for small-batch, complex geometries that cannot be economically produced through subtractive methods.', tags: ['additive manufacturing','aerospace','3D print'], sentiment: 'pos', url: '#' },
+
+  // ── Space & Aerospace ───────────────────────────────────────────────
+  { id: 'f1', topic: 'space', source: 'SpaceNews', time: '1h', title: 'SpaceX Starship Flight 9 Achieves Full Orbit and Controlled Ocean Splashdown', desc: 'The fully reusable Super Heavy-Starship stack completed its first full orbital mission, with the booster performing a precision landing back on the launch mount and Starship surviving atmospheric reentry.', tags: ['SpaceX','Starship','orbital'], sentiment: 'pos', url: '#' },
+  { id: 'f2', topic: 'space', source: 'Aviation Week', time: '3h', title: 'Airbus A321XLR Enters Service with Iberia, Revolutionizing Thin Long-Haul Routes', desc: 'The extra-long-range narrowbody enables transatlantic flights from secondary European cities to the US East Coast without widebody economics, opening 50+ new route possibilities for European carriers.', tags: ['Airbus','A321XLR','aviation'], sentiment: 'pos', url: '#' },
+  { id: 'f3', topic: 'space', source: 'NASA JPL', time: '4h', title: 'NASA Artemis III Crewed Lunar Landing Scheduled for October 2026 After Gateway Rendezvous', desc: 'NASA confirmed the October launch window for the first crewed lunar landing since Apollo 17. SpaceX\'s Human Landing System will dock with the Lunar Gateway before descending to the south pole.', tags: ['NASA','Artemis','moon landing'], sentiment: 'pos', url: '#' },
+  { id: 'f4', topic: 'space', source: 'Bloomberg', time: '6h', title: 'Satellite Internet Connectivity Reaches 85% Global Coverage as Starlink Gen 2 Deploys', desc: 'Starlink\'s 6,000-satellite Gen 2 constellation now provides 85% global internet coverage including maritime and aviation. OneWeb and Amazon\'s Kuiper trail at 40% and 12% respectively.', tags: ['Starlink','satellite','connectivity'], sentiment: 'pos', url: '#' },
+
+  // ── Health & Longevity ──────────────────────────────────────────────
+  { id: 'g1', topic: 'health', source: 'Nature Medicine', time: '2h', title: 'GLP-1 Agonists Show 26% Reduction in Cardiovascular Events in 5-Year Landmark Trial', desc: 'A 42,000-patient SELECT extension trial confirmed that semaglutide reduces MACE beyond weight loss alone, with the mechanism traced to direct cardioprotective effects on the myocardium and plaque stabilization.', tags: ['GLP-1','semaglutide','cardiovascular'], sentiment: 'pos', url: '#' },
+  { id: 'g2', topic: 'health', source: 'STAT News', time: '4h', title: 'Altos Labs\' Partial Cellular Reprogramming Shows 40% Organ Age Reversal in Primate Study', desc: 'The Jeff Bezos-backed longevity startup published results showing partial yamanaka factor expression reverses epigenetic aging markers by an equivalent of 12 years in macaque kidney and liver tissue.', tags: ['longevity','Altos Labs','reprogramming'], sentiment: 'pos', url: '#' },
+  { id: 'g3', topic: 'health', source: 'Reuters Health', time: '5h', title: 'CRISPR-Based Gene Therapy for Sickle Cell Disease Approved in 110 Countries After WHO Endorsement', desc: 'Vertex and CRISPR Therapeutics\' Casgevy received accelerated approval as the WHO added it to the essential medicines list, making it the first gene therapy endorsed for global distribution beyond wealthy nations.', tags: ['CRISPR','gene therapy','WHO'], sentiment: 'pos', url: '#' },
+  { id: 'g4', topic: 'health', source: 'MIT Tech Review', time: '7h', title: 'Wearable Continuous Glucose Monitors Without Calibration Now Approved for Non-Diabetic Use', desc: 'FDA cleared Abbott\'s Libre 4 for healthy individuals seeking metabolic optimization, marking a shift toward continuous biomarker monitoring as a consumer health tool beyond medical necessity.', tags: ['CGM','wearables','metabolic'], sentiment: 'pos', url: '#' },
+];
+
+/* ─────────────────────────────────────────────────────────────────────────
+   MOCK BRIEF DATA
+───────────────────────────────────────────────────────────────────────── */
+const BRIEF_INSIGHTS = {
+  markets:       'Market breadth is expanding beyond mega-cap tech. Watch: small-cap momentum + Fed path clarity could sustain the broadening into Q3.',
+  private:       'Defense tech and AI infrastructure are the two dominant VC themes. LP liquidity pressure is real — secondaries market activity is a leading indicator of future primary market caution.',
+  ai:            'Humanoid robotics is crossing the deployment threshold. Figure AI\'s BMW partnership is the proof point that general-purpose robots can operate in unstructured industrial environments.',
+  energy:        'Nuclear and solid-state batteries are moving from hype to capex. The critical minerals supply chain is the bottleneck — whoever controls rare earth processing has leverage in the energy transition.',
+  manufacturing: 'Semiconductor sovereignty is being built — slowly and expensively. The TSMC Arizona yield milestone matters: it proves US fabs can match Taiwan quality, removing the last technical excuse for delay.',
+  space:         'Starship achieving full orbit changes the economics of space access. Sub-$100/kg to LEO within 5 years is now plausible, which cascades into satellite, manufacturing, and eventually crewed missions.',
+  health:        'GLP-1 drugs are becoming the most consequential drug class since statins. The cardiovascular data expands the addressable population beyond obesity to primary prevention.',
+};
+
+const MENTAL_MODELS_DEFAULT = [
+  {
+    id: 'm1',
+    title: 'Rate Cycle → Private Market Valuation Waterfall',
+    desc: 'When rates rise, the discount rate for future cash flows increases, compressing multiples most severely in long-duration assets (early-stage tech). The transmission mechanism: (1) public comparables re-rate first, (2) crossover funds reprice, (3) growth equity follows, (4) VC mark-to-markets lag 6–18 months. Reversal sequence is symmetric but slower on the way up.',
+    topics: ['markets', 'private'],
+    sources: 14,
+    updated: '2026-05-28'
+  },
+  {
+    id: 'm2',
+    title: 'Technology Adoption S-Curve and Investment Timing',
+    desc: 'Most transformative technologies follow a predictable adoption S-curve: slow start → exponential growth → saturation. The best investment returns come from entering during the "crossing the chasm" phase — after product-market fit is proven but before mainstream adoption. AI is currently between innovator and early majority phases for enterprise software; humanoid robotics is in the innovator phase.',
+    topics: ['ai', 'manufacturing'],
+    sources: 22,
+    updated: '2026-05-30'
+  },
+  {
+    id: 'm3',
+    title: 'Energy Transition: Hardware Endures, Software Commoditizes',
+    desc: 'In energy transitions, physical infrastructure assets (grids, storage, transmission) maintain pricing power indefinitely while software layers commoditize. The moat is in owning the atoms — battery manufacturing, rare earth processing, nuclear fuel cycles — not the bits that optimize them. Implication: invest in the picks-and-shovels of the physical energy stack.',
+    topics: ['energy', 'manufacturing'],
+    sources: 18,
+    updated: '2026-05-25'
+  },
+  {
+    id: 'm4',
+    title: 'The Semiconductor Geopolitical Premium',
+    desc: 'TSMC sits at the intersection of the US-China technological competition. Any entity controlling leading-edge fabrication has extraordinary leverage. The "Taiwan premium" (risk discount on TSMC market cap) is ~30% based on DCF vs. peer multiples. US and EU fabs trade at a premium to this because of subsidy economics and strategic certainty — even if unit economics are worse.',
+    topics: ['manufacturing', 'markets'],
+    sources: 11,
+    updated: '2026-05-20'
+  },
+  {
+    id: 'm5',
+    title: 'Longevity Science: Biology is Becoming Engineering',
+    desc: 'The shift from statistical correlations in epidemiology to mechanistic interventions (mTOR inhibition, senolytic clearing, epigenetic reprogramming) means longevity is moving from lifestyle optimization to precise biological engineering. Companies with platform technologies (AAV gene delivery, base editing, targeted protein degradation) will have multi-indication leverage similar to antibody platform companies in the 2000s.',
+    topics: ['health'],
+    sources: 9,
+    updated: '2026-05-15'
+  },
+  {
+    id: 'm6',
+    title: 'Space Access Cost Curves and Downstream Market Unlocks',
+    desc: 'The cost to orbit is the master variable for the entire space economy. Every 10x reduction unlocks a new category: $10k/kg → national security satellites; $1k/kg → commercial broadband; $100/kg → in-space manufacturing; $10/kg → space tourism and asteroid mining. Starship targets $100/kg. Model downstream markets by reading the cost curve, not the roadmap.',
+    topics: ['space', 'manufacturing'],
+    sources: 7,
+    updated: '2026-05-10'
+  },
+];
+
+const SKILLS_DEFAULT = [
+  { id: 's1', title: 'daily-brief-v1', version: 'v1.0', desc: 'Aggregates top 3 headlines per topic, generates insight sentence, formats market snapshot. Sources: NewsAPI top-headlines + RSS.' },
+  { id: 's2', title: 'market-pulse', version: 'v0.9', desc: 'Fetches equity indices, crypto, and rates. Generates change indicators and 7-day sparkline data.' },
+  { id: 's3', title: 'sentiment-scorer', version: 'v0.7', desc: 'Scores article sentiment (pos/neg/neu) based on headline and description. Calibrated on 2,400 manually labeled financial articles.' },
+  { id: 's4', title: 'mental-model-builder', version: 'v0.4', desc: 'Clusters saved articles by topic and time, proposes mental model drafts for user review. Currently requires manual review before publishing.' },
+];
+
+/* ─────────────────────────────────────────────────────────────────────────
+   STATE
+───────────────────────────────────────────────────────────────────────── */
+let state = {
+  view: 'briefing',
+  feedTopic: 'markets',
+  feedFilter: 'all',
+  feedSearch: '',
+  briefRating: 0,
+  saved: [],
+  read: [],
+  models: [],
+  feedback: [],
+  apiKeys: {},
+  lastRefresh: null,
+};
+
+function loadState() {
+  const s = localStorage.getItem('intellibrief_state');
+  if (s) {
+    const parsed = JSON.parse(s);
+    state = Object.assign(state, parsed);
+  }
+  // Always use fresh default models if none saved
+  if (!state.models || state.models.length === 0) {
+    state.models = JSON.parse(JSON.stringify(MENTAL_MODELS_DEFAULT));
+  }
+}
+
+function saveState() {
+  localStorage.setItem('intellibrief_state', JSON.stringify(state));
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   THEME
+───────────────────────────────────────────────────────────────────────── */
+function toggleTheme() {
+  const light = document.documentElement.getAttribute('data-theme') === 'light';
+  const next = light ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', next === 'dark' ? '' : 'light');
+  if (next === 'dark') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', 'light');
+  localStorage.setItem('intellibrief_theme', next);
+  updateThemeBtn();
+  setTimeout(redrawCharts, 50);
+}
+
+function updateThemeBtn() {
+  const light = document.documentElement.getAttribute('data-theme') === 'light';
+  document.getElementById('theme-label').textContent = light ? 'Dark' : 'Light';
+  const icon = document.getElementById('theme-icon');
+  icon.innerHTML = light
+    ? '<circle cx="7" cy="7" r="3"/><line x1="7" y1="1" x2="7" y2="2.5" stroke="currentColor" stroke-width="1.5"/><line x1="7" y1="11.5" x2="7" y2="13" stroke="currentColor" stroke-width="1.5"/><line x1="1" y1="7" x2="2.5" y2="7" stroke="currentColor" stroke-width="1.5"/><line x1="11.5" y1="7" x2="13" y2="7" stroke="currentColor" stroke-width="1.5"/>'
+    : '<path d="M7 1a6 6 0 1 0 0 12A6 6 0 0 0 7 1zm0 1v10a5 5 0 0 1 0-10z"/>';
+}
+
+function initTheme() {
+  const saved = localStorage.getItem('intellibrief_theme');
+  if (saved === 'light') document.documentElement.setAttribute('data-theme', 'light');
+  updateThemeBtn();
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   NAVIGATION
+───────────────────────────────────────────────────────────────────────── */
+function navigate(view, topic) {
+  state.view = view;
+  if (topic) state.feedTopic = topic;
+  saveState();
+
+  // Update nav items
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.classList.toggle('active',
+      el.dataset.view === view && (!topic || el.dataset.topic === topic || !el.dataset.topic)
+    );
+  });
+  // Special: briefing nav item
+  if (view === 'briefing') {
+    document.querySelector('[data-view="briefing"]').classList.add('active');
+  }
+
+  // Show correct view
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+
+  // Render
+  if (view === 'briefing') renderBriefing();
+  else if (view === 'feed') renderFeed();
+  else if (view === 'models') renderModels();
+  else if (view === 'settings') renderSettings();
+}
+
+// Attach nav clicks
+document.querySelectorAll('.nav-item').forEach(btn => {
+  btn.addEventListener('click', () => {
+    navigate(btn.dataset.view, btn.dataset.topic || null);
+    if (window.innerWidth < 769) closeSidebar();
+  });
+});
+
+/* ─────────────────────────────────────────────────────────────────────────
+   SIDEBAR (mobile)
+───────────────────────────────────────────────────────────────────────── */
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebar-backdrop').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-backdrop').classList.remove('open');
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   HEADER DATE
+───────────────────────────────────────────────────────────────────────── */
+function setHeaderDate() {
+  const d = new Date();
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const week = Math.ceil((d - new Date(d.getFullYear(), 0, 1)) / 604800000);
+  document.getElementById('header-date').textContent =
+    `${days[d.getDay()]}, ${months[d.getMonth()]} ${d.getDate()} · Week ${week}`;
+  document.getElementById('brief-date-title').textContent =
+    `Morning Brief — ${days[d.getDay()]}, ${months[d.getMonth()]} ${d.getDate()}`;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   MARKET BAR
+───────────────────────────────────────────────────────────────────────── */
+function renderMarketBar() {
+  const bar = document.getElementById('market-bar');
+  bar.innerHTML = MARKET_DATA.map(m => `
+    <div class="mkt-item">
+      <span class="mkt-label">${m.label}</span>
+      <span class="mkt-value">${m.value}</span>
+      <span class="mkt-change ${m.up ? 'up' : 'down'}">${m.up ? '▲' : '▼'} ${m.change}</span>
+    </div>
+  `).join('');
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   BRIEFING VIEW
+───────────────────────────────────────────────────────────────────────── */
+function renderBriefing() {
+  renderBriefKpis();
+  renderBriefTopics();
+  drawSpxChart();
+  drawActivityChart();
+  renderStars(state.briefRating);
+}
+
+function renderBriefKpis() {
+  const kpis = [
+    { label: 'Articles Today', value: '42', unit: '', sub: '▲ 8 vs yesterday', dir: 'up' },
+    { label: 'Topics Active', value: '7', unit: '', sub: 'All topics covered', dir: '' },
+    { label: 'Top Sentiment', value: '86', unit: '%', sub: '▲ Positive today', dir: 'up' },
+    { label: 'New Models', value: '0', unit: '', sub: '6 total models', dir: '' },
+  ];
+  document.getElementById('brief-kpis').innerHTML = kpis.map(k => `
+    <div class="kpi-tile">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${k.value}<span class="kpi-unit">${k.unit}</span></div>
+      <div class="kpi-sub ${k.dir}">${k.sub}</div>
+    </div>
+  `).join('');
+}
+
+function renderBriefTopics() {
+  const container = document.getElementById('brief-topics');
+  container.innerHTML = Object.entries(TOPICS).map(([key, t], i) => {
+    const articles = MOCK_ARTICLES.filter(a => a.topic === key).slice(0, 3);
+    const headlines = articles.map((a, j) => `
+      <li class="brief-headline" onclick="openArticle('${a.id}')">
+        <span class="brief-headline-num">0${j+1}</span>
+        <div class="brief-headline-body">
+          <div class="brief-headline-title">${a.title}</div>
+          <div class="brief-headline-meta">
+            <span class="brief-headline-src">${a.source}</span>
+            <span>${a.time} ago</span>
+            ${a.tags.slice(0,2).map(tag => `<span style="opacity:0.6">#${tag}</span>`).join('')}
+          </div>
+        </div>
+      </li>
+    `).join('');
+
+    const numStr = String(i + 1).padStart(2, '0');
+
+    return `
+      <div class="brief-card">
+        <div class="brief-card-head">
+          <span class="brief-topic-icon">${t.icon}</span>
+          <span class="brief-topic-name">${t.label}</span>
+          <span class="brief-topic-count">${articles.length} stories</span>
+          <button class="btn btn-ghost btn-sm" style="margin-left:8px;" onclick="navigate('feed','${key}')">View All →</button>
+        </div>
+        <ul class="brief-headlines">${headlines}</ul>
+        <div class="brief-insight">
+          <strong>Insight:</strong> ${BRIEF_INSIGHTS[key]}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   FEED VIEW
+───────────────────────────────────────────────────────────────────────── */
+function renderFeed() {
+  const t = TOPICS[state.feedTopic];
+  document.getElementById('feed-topic-icon').textContent = t.icon;
+  document.getElementById('feed-topic-name').textContent = t.label;
+
+  let articles = MOCK_ARTICLES.filter(a => a.topic === state.feedTopic);
+  const search = document.getElementById('feed-search').value.toLowerCase();
+  if (search) articles = articles.filter(a =>
+    a.title.toLowerCase().includes(search) || a.desc.toLowerCase().includes(search)
+  );
+  if (state.feedFilter === 'unread') articles = articles.filter(a => !state.read.includes(a.id));
+  if (state.feedFilter === 'saved') articles = articles.filter(a => state.saved.includes(a.id));
+
+  const container = document.getElementById('feed-articles');
+  if (!articles.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📭</div><div class="empty-state-label">No articles found</div></div>`;
+    return;
+  }
+  container.innerHTML = articles.map(a => articleCard(a)).join('');
+}
+
+function articleCard(a) {
+  const saved = state.saved.includes(a.id);
+  const read = state.read.includes(a.id);
+  const tagHtml = a.tags.slice(0,3).map(t => `<span class="tag ${a.topic}">${t}</span>`).join('');
+  return `
+    <div class="article-card ${read ? 'read' : ''}" id="card-${a.id}">
+      <div class="sentiment-dot ${a.sentiment}"></div>
+      <div class="article-body">
+        <div class="article-meta">
+          <span class="article-source">${a.source}</span>
+          <span class="article-dot"></span>
+          <span class="article-time">${a.time} ago</span>
+        </div>
+        <div class="article-title" onclick="openArticle('${a.id}')">${a.title}</div>
+        <div class="article-desc">${a.desc}</div>
+        <div class="article-tags">${tagHtml}</div>
+      </div>
+      <div class="article-actions">
+        <button class="btn-icon" title="${saved ? 'Unsave' : 'Save'}" onclick="toggleSave('${a.id}')">
+          <svg viewBox="0 0 14 14" fill="${saved ? 'var(--accent)' : 'none'}" stroke="currentColor" stroke-width="1.5">
+            <path d="M2 2h10v11l-5-3-5 3V2z"/>
+          </svg>
+        </button>
+        <button class="btn-icon" title="Helpful" onclick="articleFeedback('${a.id}','pos')">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M5 12H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h2m0 6l1-9h1a2 2 0 0 1 2 2v2h2.5a1 1 0 0 1 1 1.1l-.6 3.9a1 1 0 0 1-1 .9H5z"/>
+          </svg>
+        </button>
+        <button class="btn-icon" title="Not relevant" onclick="articleFeedback('${a.id}','neg')">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M9 2h2a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H9m0-6l-1 9H7a2 2 0 0 1-2-2V7H2.5a1 1 0 0 1-1-1.1l.6-3.9A1 1 0 0 1 3.1 1H9z"/>
+          </svg>
+        </button>
+        <a class="btn-icon" href="${a.url}" target="_blank" title="Open">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M6 2H2v10h10V8m0-6H8m4 0L6 8"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  `;
+}
+
+function setFilter(btn, filter) {
+  state.feedFilter = filter;
+  document.querySelectorAll('.filter-bar .btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderFeed();
+}
+
+function toggleSave(id) {
+  const idx = state.saved.indexOf(id);
+  if (idx === -1) { state.saved.push(id); showToast('Saved', 'success'); }
+  else { state.saved.splice(idx, 1); showToast('Removed from saved'); }
+  saveState();
+  renderFeed();
+}
+
+function openArticle(id) {
+  if (!state.read.includes(id)) { state.read.push(id); saveState(); }
+  const a = MOCK_ARTICLES.find(x => x.id === id);
+  if (!a) return;
+  if (a.url && a.url !== '#') window.open(a.url, '_blank');
+  document.getElementById(`card-${id}`)?.classList.add('read');
+}
+
+function articleFeedback(id, verdict) {
+  state.feedback.push({ id, verdict, time: new Date().toISOString() });
+  saveState();
+  showToast(verdict === 'pos' ? '👍 Marked as helpful' : '👎 Marked as not relevant', verdict === 'pos' ? 'success' : '');
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   MENTAL MODELS VIEW
+───────────────────────────────────────────────────────────────────────── */
+function renderModels() {
+  const container = document.getElementById('models-grid');
+  container.innerHTML = state.models.map(m => {
+    const topicBadges = m.topics.map(t => {
+      const topic = TOPICS[t];
+      return `<span class="tag ${t}">${topic ? topic.icon + ' ' + topic.label : t}</span>`;
+    }).join('');
+    return `
+      <div class="model-card">
+        <div class="model-title">${m.title}</div>
+        <div class="model-desc">${m.desc}</div>
+        <div class="model-topics">${topicBadges}</div>
+        <div class="model-foot">
+          <span class="model-stat">From ${m.sources} articles · Updated ${m.updated}</span>
+          <div class="model-actions">
+            <button class="btn-icon" onclick="editModel('${m.id}')" title="Edit">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M9.5 2l2.5 2.5-7 7H2.5V9l7-7z"/>
+              </svg>
+            </button>
+            <button class="btn-icon" onclick="deleteModel('${m.id}')" title="Delete">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M2 4h10m-7 0V2.5h4V4M5 6.5v4m4-4v4M3 4l1 7.5h6L11 4"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openModelModal(id) {
+  const existing = id ? state.models.find(m => m.id === id) : null;
+  document.getElementById('modal-title').textContent = existing ? 'Edit Mental Model' : 'Add Mental Model';
+  const topicOptions = Object.entries(TOPICS).map(([k,t]) =>
+    `<option value="${k}" ${existing?.topics?.includes(k) ? 'selected' : ''}>${t.icon} ${t.label}</option>`
+  ).join('');
+  document.getElementById('modal-body').innerHTML = `
+    <div class="field">
+      <label>Title</label>
+      <input type="text" id="m-title" value="${existing?.title || ''}" placeholder="e.g. Rate Cycle → Valuation Compression">
+    </div>
+    <div class="field">
+      <label>Description / Framework</label>
+      <textarea id="m-desc" rows="5" placeholder="Describe the mental model, the mechanism, and how to apply it…">${existing?.desc || ''}</textarea>
+    </div>
+    <div class="field">
+      <label>Related Topics</label>
+      <select id="m-topics" multiple style="height:90px;">${topicOptions}</select>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <button class="btn btn-primary" onclick="saveModel('${id || ''}')">Save Model</button>
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    </div>
+  `;
+  document.getElementById('modal-backdrop').classList.add('open');
+}
+
+function editModel(id) { openModelModal(id); }
+
+function saveModel(id) {
+  const title = document.getElementById('m-title').value.trim();
+  const desc = document.getElementById('m-desc').value.trim();
+  const sel = document.getElementById('m-topics');
+  const topics = Array.from(sel.selectedOptions).map(o => o.value);
+  if (!title) { showToast('Title is required', 'error'); return; }
+  const today = new Date().toISOString().slice(0,10);
+  if (id) {
+    const m = state.models.find(x => x.id === id);
+    if (m) { m.title = title; m.desc = desc; m.topics = topics; m.updated = today; }
+  } else {
+    state.models.push({ id: 'm' + Date.now(), title, desc, topics, sources: 0, updated: today });
+  }
+  saveState();
+  closeModal();
+  renderModels();
+  showToast('Model saved', 'success');
+}
+
+function deleteModel(id) {
+  state.models = state.models.filter(m => m.id !== id);
+  saveState();
+  renderModels();
+  showToast('Model deleted');
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   SETTINGS VIEW
+───────────────────────────────────────────────────────────────────────── */
+function renderSettings() {
+  // API key inputs
+  const newsapiInput = document.getElementById('input-newsapi');
+  if (state.apiKeys.newsapi) newsapiInput.value = state.apiKeys.newsapi;
+
+  // Keywords
+  const kwRows = document.getElementById('keyword-rows');
+  kwRows.innerHTML = Object.entries(TOPICS).map(([key, t]) => `
+    <div class="settings-row">
+      <span class="settings-row-label">${t.icon} ${t.label}</span>
+      <span class="settings-row-sub" style="max-width:400px;text-align:right;font-size:9px;">${t.keywords.slice(0,4).join(', ')}</span>
+      <button class="btn btn-ghost btn-sm" onclick="editKeywords('${key}')">Edit</button>
+    </div>
+  `).join('');
+
+  // Sources
+  document.getElementById('source-list').innerHTML = SOURCES.map(s => `
+    <span class="source-chip active">
+      <span class="source-chip-dot" style="background:var(--accent)"></span>
+      ${s.label}
+    </span>
+  `).join('');
+
+  // Skills
+  document.getElementById('skills-list').innerHTML = SKILLS_DEFAULT.map(s => `
+    <div class="skill-card">
+      <div class="skill-header">
+        <span class="skill-title">${s.title}</span>
+        <span class="skill-version">${s.version}</span>
+      </div>
+      <div class="skill-desc">${s.desc}</div>
+    </div>
+  `).join('');
+
+  // Feedback history
+  const fh = document.getElementById('feedback-history');
+  if (!state.feedback.length) {
+    fh.innerHTML = `<div style="font-size:12px;color:var(--text-muted);padding:12px 0;">No feedback recorded yet. Rate articles and briefs to build your preference profile.</div>`;
+  } else {
+    const counts = { pos: 0, neg: 0 };
+    state.feedback.forEach(f => counts[f.verdict] = (counts[f.verdict]||0)+1);
+    fh.innerHTML = `
+      <div style="display:flex;gap:24px;padding:12px 0;">
+        <div><span style="color:var(--green);font-family:'DM Mono',monospace;font-size:18px;font-weight:500;">${counts.pos||0}</span><br><span style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);">Helpful</span></div>
+        <div><span style="color:var(--red);font-family:'DM Mono',monospace;font-size:18px;font-weight:500;">${counts.neg||0}</span><br><span style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);">Not Relevant</span></div>
+        <div><button class="btn btn-danger btn-sm" onclick="clearFeedback()">Clear History</button></div>
+      </div>
+    `;
+  }
+}
+
+function saveApiKey(service) {
+  const val = document.getElementById(`input-${service}`).value.trim();
+  state.apiKeys[service] = val;
+  saveState();
+  if (val) {
+    document.getElementById('api-dot').className = 'api-dot live';
+    document.getElementById('api-label').textContent = 'NewsAPI';
+    showToast('API key saved', 'success');
+  } else {
+    document.getElementById('api-dot').className = 'api-dot mock';
+    document.getElementById('api-label').textContent = 'Mock Data';
+    showToast('API key removed');
+  }
+}
+
+function clearFeedback() {
+  state.feedback = [];
+  saveState();
+  renderSettings();
+  showToast('Feedback history cleared');
+}
+
+function editKeywords(key) {
+  const t = TOPICS[key];
+  document.getElementById('modal-title').textContent = 'Edit Keywords — ' + t.label;
+  document.getElementById('modal-body').innerHTML = `
+    <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;line-height:1.5;">Keywords are used when fetching from NewsAPI and for classifying RSS articles into this topic.</p>
+    <div class="field">
+      <label>Keywords (comma-separated)</label>
+      <textarea id="kw-input" rows="4">${t.keywords.join(', ')}</textarea>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-primary btn-sm" onclick="saveKeywords('${key}')">Save</button>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal()">Cancel</button>
+    </div>
+  `;
+  document.getElementById('modal-backdrop').classList.add('open');
+}
+
+function saveKeywords(key) {
+  const val = document.getElementById('kw-input').value;
+  TOPICS[key].keywords = val.split(',').map(s => s.trim()).filter(Boolean);
+  closeModal();
+  renderSettings();
+  showToast('Keywords updated', 'success');
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   FEEDBACK (Brief)
+───────────────────────────────────────────────────────────────────────── */
+function renderStars(n) {
+  document.querySelectorAll('.star').forEach(s => {
+    s.classList.toggle('on', Number(s.dataset.n) <= n);
+  });
+}
+document.querySelectorAll('.star').forEach(s => {
+  s.addEventListener('click', () => {
+    state.briefRating = Number(s.dataset.n);
+    renderStars(state.briefRating);
+  });
+});
+
+function submitBriefFeedback() {
+  const note = document.getElementById('feedback-note').value.trim();
+  if (!state.briefRating) { showToast('Please select a rating', 'error'); return; }
+  state.feedback.push({
+    type: 'brief', rating: state.briefRating, note,
+    time: new Date().toISOString(), date: new Date().toISOString().slice(0,10)
+  });
+  saveState();
+  document.getElementById('feedback-note').value = '';
+  showToast('Brief feedback saved — thank you!', 'success');
+}
+
+function openFeedbackModal() {
+  document.getElementById('modal-title').textContent = 'Brief Feedback';
+  document.getElementById('modal-body').innerHTML = `
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">Help improve the daily brief by sharing what's working and what could be better.</p>
+    <div class="field">
+      <label>Overall quality</label>
+      <div class="stars" id="modal-stars">
+        ${[1,2,3,4,5].map(n => `<button class="star" data-n="${n}" onclick="setModalRating(${n})">★</button>`).join('')}
+      </div>
+    </div>
+    <div class="field">
+      <label>What's missing or wrong?</label>
+      <textarea id="modal-feedback-note" rows="3" placeholder="e.g. Too much macro, not enough company-level news. Add more Asia coverage."></textarea>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-primary" onclick="saveModalFeedback()">Submit Feedback</button>
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    </div>
+  `;
+  document.getElementById('modal-backdrop').classList.add('open');
+}
+
+let _modalRating = 0;
+function setModalRating(n) {
+  _modalRating = n;
+  document.querySelectorAll('#modal-stars .star').forEach(s => {
+    s.classList.toggle('on', Number(s.dataset.n) <= n);
+  });
+}
+function saveModalFeedback() {
+  const note = document.getElementById('modal-feedback-note').value.trim();
+  state.feedback.push({ type: 'brief', rating: _modalRating, note, time: new Date().toISOString() });
+  saveState();
+  closeModal();
+  showToast('Feedback saved', 'success');
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   MODAL
+───────────────────────────────────────────────────────────────────────── */
+function closeModal(e) {
+  if (e && e.target !== document.getElementById('modal-backdrop')) return;
+  document.getElementById('modal-backdrop').classList.remove('open');
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   TOAST
+───────────────────────────────────────────────────────────────────────── */
+function showToast(msg, type) {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = 'toast' + (type ? ' ' + type : '');
+  t.textContent = msg;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   REFRESH
+───────────────────────────────────────────────────────────────────────── */
+function doRefresh() {
+  const btn = document.getElementById('refresh-btn');
+  btn.classList.add('spinning');
+  setTimeout(() => {
+    btn.classList.remove('spinning');
+    state.lastRefresh = new Date().toISOString();
+    saveState();
+    const now = new Date();
+    document.getElementById('sidebar-foot').textContent =
+      `Last refreshed: ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+    showToast('Feed refreshed — 42 articles loaded', 'success');
+    if (state.apiKeys.newsapi) fetchNewsAPI();
+  }, 1200);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   NEWSAPI INTEGRATION
+───────────────────────────────────────────────────────────────────────── */
+async function fetchNewsAPI() {
+  const key = state.apiKeys.newsapi;
+  if (!key) return;
+  try {
+    const url = `https://newsapi.org/v2/top-headlines?language=en&pageSize=50&apiKey=${key}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('API error ' + res.status);
+    const data = await res.json();
+    if (data.articles?.length) {
+      document.getElementById('api-dot').className = 'api-dot live';
+      document.getElementById('api-label').textContent = 'NewsAPI Live';
+      showToast(`Loaded ${data.articles.length} live articles`, 'success');
+    }
+  } catch(e) {
+    console.warn('NewsAPI fetch failed:', e.message);
+    showToast('NewsAPI unavailable — using mock data', 'error');
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   CHARTS
+───────────────────────────────────────────────────────────────────────── */
+function cssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+function drawSpxChart() {
+  const canvas = document.getElementById('chart-sp500');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth * window.devicePixelRatio;
+  canvas.height = canvas.offsetHeight * window.devicePixelRatio;
+  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+  const W = canvas.offsetWidth, H = canvas.offsetHeight;
+  const pad = { t: 16, r: 12, b: 36, l: 52 };
+
+  // 30 days of S&P mock data
+  const base = 5600;
+  const data = Array.from({length: 30}, (_,i) => base + Math.sin(i*0.4)*80 + i*8 + (Math.random()-0.45)*40);
+  data[data.length-1] = 5847;
+
+  const min = Math.min(...data) - 20;
+  const max = Math.max(...data) + 20;
+  const gw = W - pad.l - pad.r;
+  const gh = H - pad.t - pad.b;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Grid
+  ctx.strokeStyle = cssVar('--chart-grid');
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.t + (gh / 4) * i;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + gw, y); ctx.stroke();
+    const val = max - (max - min) * (i / 4);
+    ctx.fillStyle = cssVar('--chart-axis');
+    ctx.font = `${9 * window.devicePixelRatio / window.devicePixelRatio}px DM Mono`;
+    ctx.textAlign = 'right';
+    ctx.fillText(val.toFixed(0), pad.l - 6, y + 3);
+  }
+
+  // X labels
+  ctx.textAlign = 'center';
+  ctx.fillStyle = cssVar('--chart-axis');
+  ctx.font = '9px DM Mono';
+  const d = new Date();
+  [0, 7, 14, 21, 29].forEach(i => {
+    const dd = new Date(d); dd.setDate(dd.getDate() - (29 - i));
+    const label = `${dd.getMonth()+1}/${dd.getDate()}`;
+    const x = pad.l + (i / 29) * gw;
+    ctx.fillText(label, x, H - pad.b + 16);
+  });
+
+  // Area fill
+  const grad = ctx.createLinearGradient(0, pad.t, 0, pad.t + gh);
+  grad.addColorStop(0, '#4cca8a28');
+  grad.addColorStop(1, '#4cca8a00');
+  ctx.beginPath();
+  data.forEach((v, i) => {
+    const x = pad.l + (i / (data.length - 1)) * gw;
+    const y = pad.t + gh - ((v - min) / (max - min)) * gh;
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  const lastX = pad.l + gw, lastY = pad.t + gh, firstY = pad.t + gh;
+  ctx.lineTo(lastX, lastY); ctx.lineTo(pad.l, firstY);
+  ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
+
+  // Line
+  ctx.beginPath();
+  ctx.strokeStyle = '#4cca8a'; ctx.lineWidth = 2;
+  data.forEach((v, i) => {
+    const x = pad.l + (i / (data.length - 1)) * gw;
+    const y = pad.t + gh - ((v - min) / (max - min)) * gh;
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // Last dot
+  const lx = pad.l + gw;
+  const ly = pad.t + gh - ((data[data.length-1] - min) / (max - min)) * gh;
+  ctx.beginPath(); ctx.arc(lx, ly, 4, 0, Math.PI*2);
+  ctx.fillStyle = '#4cca8a'; ctx.fill();
+  ctx.beginPath(); ctx.arc(lx, ly, 4, 0, Math.PI*2);
+  ctx.strokeStyle = cssVar('--bg'); ctx.lineWidth = 1.5; ctx.stroke();
+}
+
+function drawActivityChart() {
+  const canvas = document.getElementById('chart-activity');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth * window.devicePixelRatio;
+  canvas.height = canvas.offsetHeight * window.devicePixelRatio;
+  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+  const W = canvas.offsetWidth, H = canvas.offsetHeight;
+  const pad = { t: 16, r: 12, b: 36, l: 52 };
+
+  const topicKeys = Object.keys(TOPICS);
+  const colors = topicKeys.map(k => TOPICS[k].color);
+  const values = topicKeys.map(k => MOCK_ARTICLES.filter(a => a.topic === k).length);
+  const maxV = Math.max(...values);
+  const gw = W - pad.l - pad.r;
+  const gh = H - pad.t - pad.b;
+  const bw = (gw / topicKeys.length) * 0.6;
+  const gap = gw / topicKeys.length;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Grid
+  ctx.strokeStyle = cssVar('--chart-grid');
+  ctx.lineWidth = 1;
+  [0, 0.25, 0.5, 0.75, 1].forEach(f => {
+    const y = pad.t + gh * (1 - f);
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + gw, y); ctx.stroke();
+    if (f > 0) {
+      ctx.fillStyle = cssVar('--chart-axis');
+      ctx.font = '9px DM Mono'; ctx.textAlign = 'right';
+      ctx.fillText(Math.round(maxV * f), pad.l - 6, y + 3);
+    }
+  });
+
+  // Bars
+  topicKeys.forEach((k, i) => {
+    const x = pad.l + gap * i + (gap - bw) / 2;
+    const bh = (values[i] / maxV) * gh;
+    const y = pad.t + gh - bh;
+
+    ctx.fillStyle = colors[i] + '40';
+    ctx.fillRect(x, y, bw, bh);
+    ctx.fillStyle = colors[i];
+    ctx.fillRect(x, y, bw, 3);
+
+    // Label
+    ctx.fillStyle = cssVar('--chart-axis');
+    ctx.font = '8px DM Mono'; ctx.textAlign = 'center';
+    ctx.fillText(TOPICS[k].icon, x + bw/2, H - pad.b + 14);
+    ctx.fillText(values[i], x + bw/2, y - 4);
+  });
+}
+
+function redrawCharts() {
+  if (state.view === 'briefing') {
+    drawSpxChart();
+    drawActivityChart();
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   INIT
+───────────────────────────────────────────────────────────────────────── */
+function init() {
+  initTheme();
+  loadState();
+  setHeaderDate();
+  renderMarketBar();
+  navigate(state.view || 'briefing', state.feedTopic || null);
+
+  // Restore API status indicator
+  if (state.apiKeys.newsapi) {
+    document.getElementById('api-dot').className = 'api-dot live';
+    document.getElementById('api-label').textContent = 'NewsAPI';
+  }
+
+  // Restore last refresh time
+  if (state.lastRefresh) {
+    const d = new Date(state.lastRefresh);
+    document.getElementById('sidebar-foot').textContent =
+      `Last refreshed: ${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`;
+  }
+
+  window.addEventListener('resize', () => {
+    clearTimeout(window._resizeTimer);
+    window._resizeTimer = setTimeout(redrawCharts, 100);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
